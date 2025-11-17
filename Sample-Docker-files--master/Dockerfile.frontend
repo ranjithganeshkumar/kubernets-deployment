@@ -1,0 +1,21 @@
+# Step 1: Build stage
+FROM node:18 AS build
+WORKDIR /app
+
+# Install git ONLY if you really want to clone inside Docker (not recommended)
+RUN apt-get update && apt-get install -y git
+
+# Clone your repo (if required)
+RUN git clone https://github.com/veeru2005/docker-compose-frontend-skill11.git .
+
+RUN npm install
+RUN npm run build
+
+# Step 2: Serve with NGINX (NOT TOMCAT)
+FROM nginx:alpine
+
+COPY --from=build /app/dist /usr/share/nginx/html
+
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]
